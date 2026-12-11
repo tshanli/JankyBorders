@@ -40,6 +40,25 @@ instance, active_color=0xff00ff00 creates a green border.\&
 Sets the border color for all windows not in focus.\&
 .PP
 .RE
+\fBfloat_color=<color>\fR
+.RS 4
+Sets the border color for the focused window if it is floating in yabai
+(\fIis-floating\fR is true).\& Also used for yabai scratchpad windows when
+\fIscratchpad_color\fR is not set.\& Windows tiled by yabai, and all windows when
+yabai is not running or does not manage them, keep \fIactive_color\fR.\&
+.PP
+.RE
+\fBscratchpad_color=<color>\fR
+.RS 4
+Sets the border color for the focused window if it is a yabai scratchpad
+window (its \fIscratchpad\fR label is not empty).\& Takes precedence over
+\fIfloat_color\fR.\&
+.PP
+If neither \fIfloat_color\fR nor \fIscratchpad_color\fR is set, yabai is never
+queried.\& Otherwise the window type is queried over yabai'\&s socket whenever
+the focused window changes, moves or is resized.\&
+.PP
+.RE
 \fBbackground_color=<color>\fR
 .RS 4
 Sets the background fill color for all windows (only \fI0xAARRGGBB\fR arguments supported).\&

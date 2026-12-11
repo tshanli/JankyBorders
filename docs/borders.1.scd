@@ -27,6 +27,21 @@ API, thereby being faster than comparable tools.
 *inactive_color=<color>*
 	Sets the border color for all windows not in focus.
 
+*float_color=<color>*
+	Sets the border color for the focused window if it is floating in yabai
+	(_is-floating_ is true). Also used for yabai scratchpad windows when
+	_scratchpad_color_ is not set. Windows tiled by yabai, and all windows when
+	yabai is not running or does not manage them, keep _active_color_.
+
+*scratchpad_color=<color>*
+	Sets the border color for the focused window if it is a yabai scratchpad
+	window (its _scratchpad_ label is not empty). Takes precedence over
+	_float_color_.
+
+	If neither _float_color_ nor _scratchpad_color_ is set, yabai is never
+	queried. Otherwise the window type is queried over yabai's socket whenever
+	the focused window changes, moves or is resized.
+
 *background_color=<color>*
 	Sets the background fill color for all windows (only _0xAARRGGBB_ arguments supported).
 

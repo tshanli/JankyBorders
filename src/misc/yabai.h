@@ -135,6 +135,7 @@ static inline void yabai_proxy_begin(struct table* windows, uint32_t wid, uint32
       border->proxy->target_bounds = border->target_bounds;
       border->proxy->frame = border->frame;
       border->proxy->focused = border->focused;
+      border->proxy->yabai_type = border->yabai_type;
       border->proxy->target_wid = border->target_wid;
       border->proxy->sid = border->sid;
       border->proxy->radius = border->radius;

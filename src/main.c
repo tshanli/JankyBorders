@@ -83,7 +83,9 @@ static void message_handler(void* data, uint32_t len) {
       border->setting_override = settings;
       border->setting_override.enabled = true;
       border->needs_redraw = true;
-      border_update(border, true);
+      // Also (re)queries the yabai type if the override now uses
+      // float_color/scratchpad_color and this window is focused
+      windows_window_update(&g_windows, settings.apply_to);
     }
     return;
   } else {

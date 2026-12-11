@@ -3,6 +3,7 @@
 #include "misc/helpers.h"
 #include "misc/window.h"
 #include "misc/drawing.h"
+#include "misc/yabai_type.h"
 #include "animation.h"
 #include "hashtable.h"
 
@@ -34,6 +35,12 @@ struct settings {
 
   struct color_style active_window;
   struct color_style inactive_window;
+  // Active colors for yabai floating / scratchpad windows; only used (and
+  // yabai only queried) when the corresponding *_set flag is true
+  struct color_style float_window;
+  struct color_style scratchpad_window;
+  bool float_window_set;
+  bool scratchpad_window_set;
   struct color_style corner_mask;
   struct color_style background;
 
@@ -66,6 +73,7 @@ struct border {
   bool needs_redraw;
   bool too_small;
   bool sticky;
+  enum yabai_window_type yabai_type;
 
   uint64_t sid;
   uint32_t wid;

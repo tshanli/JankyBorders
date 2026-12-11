@@ -55,11 +55,25 @@ static bool border_calculate_bounds(struct border* border, CGRect* frame, struct
   return true;
 }
 
+static struct color_style border_active_color(struct border* border, struct settings* settings) {
+  if (border->yabai_type == YABAI_WINDOW_SCRATCHPAD
+      && settings->scratchpad_window_set) {
+    return settings->scratchpad_window;
+  }
+  // yabai scratchpad windows are floating, so they fall back to float_color
+  if ((border->yabai_type == YABAI_WINDOW_FLOAT
+       || border->yabai_type == YABAI_WINDOW_SCRATCHPAD)
+      && settings->float_window_set) {
+    return settings->float_window;
+  }
+  return settings->active_window;
+}
+
 static void border_draw(struct border* border, CGRect frame, struct settings* settings) {
   CGContextSaveGState(border->context);
   border->needs_redraw = false;
   struct color_style color_style = border->focused
-                                   ? settings->active_window
+                                   ? border_active_color(border, settings)
                                    : settings->inactive_window;
 
   CGGradientRef gradient = NULL;

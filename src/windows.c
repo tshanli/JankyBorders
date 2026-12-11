@@ -2,6 +2,7 @@
 #include "hashtable.h"
 #include "border.h"
 #include "misc/ax.h"
+#include "misc/yabai_query.h"
 #include <string.h>
 #include <libproc.h>
 
@@ -10,6 +11,44 @@ extern struct settings g_settings;
 
 // Loaded via dlsym in main.c
 extern CFArrayRef (*JBSLSWindowIteratorGetCornerRadii)(CFTypeRef);
+
+// Bumped for every yabai type request; results of superseded requests (focus
+// moved on, or the window was moved again) are skipped/discarded.
+static uint32_t g_yabai_type_request = 0;
+
+static void windows_request_yabai_type(struct table* windows, struct border* border) {
+  if (!border->focused) return;
+  struct settings* settings = border_get_settings(border);
+  if (!settings->float_window_set && !settings->scratchpad_window_set) return;
+
+  static dispatch_queue_t queue = NULL;
+  if (!queue) {
+    queue = dispatch_queue_create("git.felix.borders.yabai",
+                                  DISPATCH_QUEUE_SERIAL     );
+  }
+
+  uint32_t request = __atomic_add_fetch(&g_yabai_type_request,
+                                        1,
+                                        __ATOMIC_SEQ_CST      );
+  uint32_t wid = border->target_wid;
+  dispatch_async(queue, ^{
+    if (__atomic_load_n(&g_yabai_type_request, __ATOMIC_SEQ_CST) != request)
+      return;
+
+    enum yabai_window_type type = yabai_query_window_type(wid);
+    dispatch_async(dispatch_get_main_queue(), ^{
+      if (__atomic_load_n(&g_yabai_type_request, __ATOMIC_SEQ_CST) != request)
+        return;
+
+      uint32_t key = wid;
+      struct border* border = table_find(windows, &key);
+      if (!border || !border->focused || border->yabai_type == type) return;
+      border->yabai_type = type;
+      border->needs_redraw = true;
+      border_update(border, true);
+    });
+  });
+}
 
 static bool window_in_list(struct table* list, char* app_name) {
   if (table_find(list, app_name)) return true;
@@ -120,6 +159,7 @@ void windows_update_all(struct table* windows) {
         if (border) {
           border->needs_redraw = true;
           border_update(border, true);
+          windows_request_yabai_type(windows, border);
         }
       }
       bucket = bucket->next;
@@ -136,6 +176,7 @@ void windows_update_active(struct table* windows) {
         if (border && border->focused) {
           border->needs_redraw = true;
           border_update(border, true);
+          windows_request_yabai_type(windows, border);
         }
       }
       bucket = bucket->next;
@@ -161,7 +202,10 @@ void windows_update_inactive(struct table* windows) {
 
 void windows_window_update(struct table* windows, uint32_t wid) {
   struct border* border = table_find(windows, &wid);
-  if (border) border_update(border, true);
+  if (border) {
+    border_update(border, true);
+    windows_request_yabai_type(windows, border);
+  }
 }
 
 static bool windows_window_focus(struct table* windows, uint32_t wid) {
@@ -181,6 +225,7 @@ static bool windows_window_focus(struct table* windows, uint32_t wid) {
           border->focused = true;
           border->needs_redraw = true;
           border_update(border, true);
+          windows_request_yabai_type(windows, border);
         }
 
         if (border->target_wid == wid) found_window = true;
@@ -194,7 +239,10 @@ static bool windows_window_focus(struct table* windows, uint32_t wid) {
 
 void windows_window_move(struct table* windows, uint32_t wid) {
   struct border* border = table_find(windows, &wid);
-  if (border) border_move(border);
+  if (border) {
+    border_move(border);
+    windows_request_yabai_type(windows, border);
+  }
 }
 
 void windows_window_hide(struct table* windows, uint32_t wid) {
