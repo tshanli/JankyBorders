@@ -60,6 +60,10 @@ static struct color_style border_active_color(struct border* border, struct sett
       && settings->scratchpad_window_set) {
     return settings->scratchpad_window;
   }
+  if (border->yabai_type == YABAI_WINDOW_MAXIMIZED
+      && settings->maximized_window_set) {
+    return settings->maximized_window;
+  }
   // yabai scratchpad windows are floating, so they fall back to float_color
   if ((border->yabai_type == YABAI_WINDOW_FLOAT
        || border->yabai_type == YABAI_WINDOW_SCRATCHPAD)

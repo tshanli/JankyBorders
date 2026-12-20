@@ -6,7 +6,8 @@ enum yabai_window_type {
   YABAI_WINDOW_UNKNOWN,
   YABAI_WINDOW_MANAGED,
   YABAI_WINDOW_FLOAT,
-  YABAI_WINDOW_SCRATCHPAD
+  YABAI_WINDOW_SCRATCHPAD,
+  YABAI_WINDOW_MAXIMIZED
 };
 
 static inline const char* yabai_json_skip_ws(const char* p, const char* end) {
@@ -38,6 +39,10 @@ static inline int yabai_json_key_equals(const char* key, size_t key_len, const c
   return key_len == strlen(name) && memcmp(key, name, key_len) == 0;
 }
 
+// Returns on top of this: MAXIMIZED when "has-fullscreen-zoom" is true (yabai's
+// zoom-fullscreen, not macOS native full screen). Scratchpad wins over
+// maximized, which wins over float. The key is optional.
+//
 // Classifies the output of `yabai -m query --windows --window <wid>`. Only
 // top-level keys are considered, so string values (e.g. a window title that
 // contains "scratchpad") cannot be mistaken for keys.
@@ -52,6 +57,7 @@ static inline enum yabai_window_type yabai_window_type_from_json(const char* jso
   int expect_key = 1;
   int scratchpad = -1;
   int floating = -1;
+  int maximized = 0;
 
   while (p < end && depth > 0) {
     char c = *p;
@@ -74,6 +80,10 @@ static inline enum yabai_window_type yabai_window_type_from_json(const char* jso
           if (yabai_json_literal_at(p, end, "true")) floating = 1;
           else if (yabai_json_literal_at(p, end, "false")) floating = 0;
           else return YABAI_WINDOW_UNKNOWN;
+        } else if (yabai_json_key_equals(key, key_len, "has-fullscreen-zoom")) {
+          if (yabai_json_literal_at(p, end, "true")) maximized = 1;
+          else if (yabai_json_literal_at(p, end, "false")) maximized = 0;
+          else return YABAI_WINDOW_UNKNOWN;
         }
         expect_key = 0;
         continue;
@@ -91,6 +101,7 @@ static inline enum yabai_window_type yabai_window_type_from_json(const char* jso
   if (depth != 0 || scratchpad < 0 || floating < 0) return YABAI_WINDOW_UNKNOWN;
   if (yabai_json_skip_ws(p, end) != end) return YABAI_WINDOW_UNKNOWN;
   if (scratchpad) return YABAI_WINDOW_SCRATCHPAD;
+  if (maximized) return YABAI_WINDOW_MAXIMIZED;
   if (floating) return YABAI_WINDOW_FLOAT;
   return YABAI_WINDOW_MANAGED;
 }

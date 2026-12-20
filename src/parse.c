@@ -63,6 +63,7 @@ uint32_t parse_settings(struct settings* settings, int count, char** arguments) 
   static char inactive_color[] = "inactive_color";
   static char float_color[] = "float_color";
   static char scratchpad_color[] = "scratchpad_color";
+  static char maximized_color[] = "maximized_color";
   static char background_color[] = "background_color";
   static char blacklist[] = "blacklist=";
   static char whitelist[] = "whitelist=";
@@ -93,6 +94,13 @@ uint32_t parse_settings(struct settings* settings, int count, char** arguments) 
       if (parse_color(&settings->scratchpad_window,
                                  arguments[i] + strlen(scratchpad_color))) {
         settings->scratchpad_window_set = true;
+        update_mask |= BORDER_UPDATE_MASK_ACTIVE;
+      }
+    }
+    else if (str_starts_with(arguments[i], maximized_color)) {
+      if (parse_color(&settings->maximized_window,
+                                 arguments[i] + strlen(maximized_color))) {
+        settings->maximized_window_set = true;
         update_mask |= BORDER_UPDATE_MASK_ACTIVE;
       }
     }

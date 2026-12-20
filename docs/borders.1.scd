@@ -38,7 +38,13 @@ API, thereby being faster than comparable tools.
 	window (its _scratchpad_ label is not empty). Takes precedence over
 	_float_color_.
 
-	If neither _float_color_ nor _scratchpad_color_ is set, yabai is never
+*maximized_color=<color>*
+	Sets the border color for the focused window if it is maximized by yabai
+	(_has-fullscreen-zoom_ is true, i.e. _yabai -m window --toggle
+	zoom-fullscreen_). macOS native full screen is not affected. Takes
+	precedence over _float_color_, but not over _scratchpad_color_.
+
+	If none of _float_color_, _scratchpad_color_ and _maximized_color_ is set, yabai is never
 	queried. Otherwise the window type is queried over yabai's socket whenever
 	the focused window changes, moves or is resized.
 

@@ -54,7 +54,15 @@ Sets the border color for the focused window if it is a yabai scratchpad
 window (its \fIscratchpad\fR label is not empty).\& Takes precedence over
 \fIfloat_color\fR.\&
 .PP
-If neither \fIfloat_color\fR nor \fIscratchpad_color\fR is set, yabai is never
+.RE
+\fBmaximized_color=<color>\fR
+.RS 4
+Sets the border color for the focused window if it is maximized by yabai
+(\fIhas-fullscreen-zoom\fR is true, i.\&e.\& \fIyabai -m window --toggle
+zoom-fullscreen\fR).\& macOS native full screen is not affected.\& Takes
+precedence over \fIfloat_color\fR, but not over \fIscratchpad_color\fR.\&
+.PP
+If none of \fIfloat_color\fR, \fIscratchpad_color\fR and \fImaximized_color\fR is set, yabai is never
 queried.\& Otherwise the window type is queried over yabai'\&s socket whenever
 the focused window changes, moves or is resized.\&
 .PP

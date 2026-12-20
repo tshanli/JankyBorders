@@ -74,5 +74,19 @@ int main(void) {
     "  {\r\n\t\"scratchpad\":\"\",\r\n\t\"is-floating\":false\r\n}";
   assert(classify(managed) == YABAI_WINDOW_MANAGED);
 
+  // maximized = yabai zoom-fullscreen; native full screen is ignored
+  assert(classify("{\"scratchpad\":\"\",\"is-floating\":false,"
+                  "\"has-fullscreen-zoom\":true}") == YABAI_WINDOW_MAXIMIZED);
+  assert(classify("{\"scratchpad\":\"\",\"is-floating\":true,"
+                  "\"has-fullscreen-zoom\":true}") == YABAI_WINDOW_MAXIMIZED);
+  assert(classify("{\"scratchpad\":\"x\",\"is-floating\":true,"
+                  "\"has-fullscreen-zoom\":true}") == YABAI_WINDOW_SCRATCHPAD);
+  assert(classify("{\"scratchpad\":\"\",\"is-floating\":false,"
+                  "\"has-fullscreen-zoom\":false}") == YABAI_WINDOW_MANAGED);
+  assert(classify("{\"scratchpad\":\"\",\"is-floating\":false,"
+                  "\"is-native-fullscreen\":true}") == YABAI_WINDOW_MANAGED);
+  assert(classify("{\"scratchpad\":\"\",\"is-floating\":false,"
+                  "\"has-fullscreen-zoom\":maybe}") == YABAI_WINDOW_UNKNOWN);
+
   return 0;
 }

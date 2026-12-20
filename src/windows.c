@@ -19,7 +19,8 @@ static uint32_t g_yabai_type_request = 0;
 static void windows_request_yabai_type(struct table* windows, struct border* border) {
   if (!border->focused) return;
   struct settings* settings = border_get_settings(border);
-  if (!settings->float_window_set && !settings->scratchpad_window_set) return;
+  if (!settings->float_window_set && !settings->scratchpad_window_set
+      && !settings->maximized_window_set) return;
 
   static dispatch_queue_t queue = NULL;
   if (!queue) {

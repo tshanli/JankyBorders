@@ -39,8 +39,10 @@ struct settings {
   // yabai only queried) when the corresponding *_set flag is true
   struct color_style float_window;
   struct color_style scratchpad_window;
+  struct color_style maximized_window;
   bool float_window_set;
   bool scratchpad_window_set;
+  bool maximized_window_set;
   struct color_style corner_mask;
   struct color_style background;
 
