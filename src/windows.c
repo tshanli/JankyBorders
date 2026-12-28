@@ -209,6 +209,22 @@ void windows_window_update(struct table* windows, uint32_t wid) {
   }
 }
 
+// Another window may have been ordered between the focused window and its border
+void windows_reorder_focused(struct table* windows, uint32_t reordered_wid) {
+  for (int i = 0; i < windows->capacity; ++i) {
+    struct bucket* bucket = windows->buckets[i];
+    while (bucket) {
+      if (bucket->value) {
+        struct border* border = bucket->value;
+        if (border->focused && border->target_wid != reordered_wid) {
+          border_reorder(border);
+        }
+      }
+      bucket = bucket->next;
+    }
+  }
+}
+
 static bool windows_window_focus(struct table* windows, uint32_t wid) {
   bool found_window = false;
   for (int i = 0; i < windows->capacity; ++i) {

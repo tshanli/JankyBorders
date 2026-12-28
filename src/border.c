@@ -419,3 +419,10 @@ void border_unhide(struct border* border) {
   }
   pthread_mutex_unlock(&border->mutex);
 }
+
+// Only restores the stacking next to the target, without redrawing
+void border_reorder(struct border* border) {
+  bool shown = false;
+  SLSWindowIsOrderedIn(border->cid, border->target_wid, &shown);
+  if (shown) border_unhide(border);
+}

@@ -9,6 +9,7 @@ void windows_update_all(struct table* windows);
 void windows_update_notifications(struct table* windows);
 
 void windows_window_update(struct table* windows, uint32_t wid);
+void windows_reorder_focused(struct table* windows, uint32_t reordered_wid);
 void windows_window_hide(struct table* windows, uint32_t wid);
 void windows_window_unhide(struct table* windows, uint32_t wid);
 void windows_window_move(struct table* windows, uint32_t wid);

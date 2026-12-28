@@ -107,5 +107,6 @@ void border_move(struct border* border);
 void border_update(struct border* border, bool try_async);
 void border_hide(struct border* border);
 void border_unhide(struct border* border);
+void border_reorder(struct border* border);
 
 struct settings* border_get_settings(struct border* border);
